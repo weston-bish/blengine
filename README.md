@@ -66,12 +66,11 @@ The generated HTML files will appear in:
 
 ## Roadmap / Ideas
 
-- NEXT convert sed to awk
 - refactor build file
-- research important things that are missing
-- option disable posts
-- option RSS feed
-- post list pagination
+- **research important things that are missing**
+- option to disable all posts
+- **option RSS feed**
+- **post list pagination**
 - detect changes and build automatically
 - subdirectories
 - url slugs
