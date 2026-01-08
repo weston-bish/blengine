@@ -23,7 +23,7 @@ The goal of still is to make it **as simple as possible to publish a blog**.
 
 ```
 .
-├── build.sh
+├── still.sh
 ├── content
 │   ├── index.md
 │   └── posts
@@ -57,7 +57,7 @@ Post content starts here...
 ## Usage
 
 Build the site:
-`./build.sh`
+`./still.sh`
 
 The generated HTML files will appear in:
 `public/`
@@ -66,7 +66,6 @@ The generated HTML files will appear in:
 
 ## Roadmap / Ideas
 
-- refactor build file
 - **research important things that are missing**
 - option to disable all posts
 - **option RSS feed**
