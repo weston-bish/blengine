@@ -12,10 +12,11 @@ POSTS_DIR="$CONTENT_DIR/posts"
 INCLUDE_DIR="include"
 PUBLIC_DIR="public"
 
-
 HEADER="$INCLUDE_DIR/header.html"
 FOOTER="$INCLUDE_DIR/footer.html"
 IMG_DIR="$INCLUDE_DIR/img"
+
+
 
 # Copies static assets such as images and stylesheet.
 copyAssets() {
@@ -35,12 +36,14 @@ copyAssets() {
 
 # Builds the posts.
 buildPosts() {
+	local file
+
 	echo "Building posts..."
 
 	HOMEPAGE_LIST=$(mktemp)
 
-	for FILE in "$POSTS_DIR"/*.md; do
-		[ -e "$FILE" ] || continue # need this condition in case no .md's exist
+	for file in "$POSTS_DIR"/*.md; do
+		[ -e "$file" ] || continue # need this condition in case no .md's exist
 
 		# Parse metadata from top comment block from post.
 		# -n only prints lines matching pattern, sed's default is to print all
@@ -50,25 +53,25 @@ buildPosts() {
 		# [[:space:]]* -> any amount of whitespace characters
 		# // -> replace with nothing
 		# p -> print only if substitution succeeded
-		TITLE=$(sed -n 's/^title:[[:space:]]*//p' "$FILE")
-		DATE=$(sed -n 's/^date:[[:space:]]*//p' "$FILE")
+		local title=$(sed -n 's/^title:[[:space:]]*//p' "$file")
+		local dateVal=$(sed -n 's/^date:[[:space:]]*//p' "$file")
 
-		BASENAME=$(basename "$FILE" .md) # Basename is file name without directory paths and file extension
-		OUTFILE="$PUBLIC_DIR/posts/$BASENAME.html" # filename of post being assembled
+		local base=$(basename "$file" .md) # Basename is file name without directory paths and file extension
+		local outfile="$PUBLIC_DIR/posts/$base.html" # filename of post being assembled
 
-		echo " -> $FILE -> $OUTFILE"
+		echo " -> $file -> $outfile"
 
 		# Convert markdown to HTML
-		POST_BODY=$(cmark "$FILE")
+		local post_body=$(cmark "$file")
 
 		# Glue it together
 		{
 			cat "$HEADER"
-			echo "$POST_BODY"
+			echo "$post_body"
 			cat "$FOOTER"
-		} > "$OUTFILE"
+		} > "$outfile"
 
-		echo "<li><span class='post-date'>$DATE</span> - <a href='posts/$BASENAME.html'>$TITLE</a></li>" >> "$HOMEPAGE_LIST" # Append to homepage list
+		echo "<li><span class='post-date'>$dateVal</span> - <a href='posts/$base.html'>$title</a></li>" >> "$HOMEPAGE_LIST" # Append to homepage list
 	done
 }
 
@@ -76,39 +79,41 @@ buildPosts() {
 buildIndex() {
 	echo "Building homepage..."
 
-	HOMEPAGE_CONTENT=$(sort -r "$HOMEPAGE_LIST") # Sort posts by date descending
+	local homepage_content=$(sort -r "$HOMEPAGE_LIST") # Sort posts by date descending
 
 	# Optional: include index.html in content/ to get a block on homepage for welcome text.
-	INTRO_HTML=""
+	local intro_html=""
 	if [ -f "$CONTENT_DIR/index.md" ]; then
-		INTRO_HTML=$(cmark "$CONTENT_DIR/index.md")
+		intro_html=$(cmark "$CONTENT_DIR/index.md")
 	fi
 
 	# Generate index.html
 	cat "$HEADER" > "$PUBLIC_DIR/index.html"
-	echo "$INTRO_HTML</main><main>" >> "$PUBLIC_DIR/index.html" # jank
-	echo "<h1>Blog</h1><ul>$HOMEPAGE_CONTENT</ul>" >> "$PUBLIC_DIR/index.html"
+	echo "$intro_html</main><main>" >> "$PUBLIC_DIR/index.html" # jank
+	echo "<h1>Blog</h1><ul>$homepage_content</ul>" >> "$PUBLIC_DIR/index.html"
 	cat "$FOOTER" >> "$PUBLIC_DIR/index.html"
 }
 
 # Constructs the other pages besides posts and homepage
 buildChildren() {
+	local file
+
 	echo "Building other pages..."
 
-	for FILE in "$CONTENT_DIR"/*.md; do
-		[ -e "$FILE" ] || continue
-		BASENAME=$(basename "$FILE" .md)
+	for file in "$CONTENT_DIR"/*.md; do
+		[ -e "$file" ] || continue
+		local base=$(basename "$file" .md)
 		
-		[ "$BASENAME" == "posts" ] && continue # Skip posts
-		[ "$BASENAME" == "index" ] && continue # Skip index.md
+		[ "$base" == "posts" ] && continue # Skip posts
+		[ "$base" == "index" ] && continue # Skip index.md
 
-		OUTFILE="$PUBLIC_DIR/$BASENAME.html"
-		PAGE_BODY=$(cmark "$FILE")
+		local outfile="$PUBLIC_DIR/$base.html"
+		local page_body=$(cmark "$file")
 		{
 			cat "$HEADER"
-			echo "$PAGE_BODY"
+			echo "$page_body"
 			cat "$FOOTER"
-		} > "$OUTFILE"
+		} > "$outfile"
 	done
 }
 
@@ -116,6 +121,8 @@ buildChildren() {
 cleanUp() {
 	rm $HOMEPAGE_LIST
 }
+
+
 
 main() {
 	# cleans up regardless of success
