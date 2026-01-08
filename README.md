@@ -66,13 +66,10 @@ The generated HTML files will appear in:
 
 ## Roadmap / Ideas
 
-- **research important things that are missing**
-- option to disable all posts
-- **option RSS feed**
-- **post list pagination**
-- detect changes and build automatically
+- favicon stuff
+- RSS feed
+- pagination
 - subdirectories
-- url slugs
 
 ## License
 MIT
