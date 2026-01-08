@@ -12,6 +12,7 @@ POSTS_DIR="$CONTENT_DIR/posts"
 INCLUDE_DIR="include"
 PUBLIC_DIR="public"
 
+
 HEADER="$INCLUDE_DIR/header.html"
 FOOTER="$INCLUDE_DIR/footer.html"
 IMG_DIR="$INCLUDE_DIR/img"
@@ -53,7 +54,7 @@ buildPosts() {
 		DATE=$(sed -n 's/^date:[[:space:]]*//p' "$FILE")
 
 		BASENAME=$(basename "$FILE" .md) # Basename is file name without directory paths and file extension
-		OUTFILE="$PUBLIC_DIR/$BASENAME.html" # filename of post being assembled
+		OUTFILE="$PUBLIC_DIR/posts/$BASENAME.html" # filename of post being assembled
 
 		echo " -> $FILE -> $OUTFILE"
 
@@ -67,7 +68,7 @@ buildPosts() {
 			cat "$FOOTER"
 		} > "$OUTFILE"
 
-		echo "<li><span class='post-date'>$DATE</span> - <a href='$BASENAME.html'>$TITLE</a></li>" >> "$HOMEPAGE_LIST" # Append to homepage list
+		echo "<li><span class='post-date'>$DATE</span> - <a href='posts/$BASENAME.html'>$TITLE</a></li>" >> "$HOMEPAGE_LIST" # Append to homepage list
 	done
 }
 
@@ -120,7 +121,8 @@ main() {
 	# cleans up regardless of success
 	trap cleanUp EXIT
 
-	mkdir -p "$PUBLIC_DIR"
+	rm -rf $PUBLIC_DIR
+	mkdir -p "$PUBLIC_DIR/posts"
 
 	copyAssets
 	buildPosts

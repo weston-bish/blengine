@@ -9,5 +9,5 @@ This is an example blog post.
 
 Here is a [link](https://kernel.org).
 
-![A cat](./img/cat.png)
+![A cat](/img/cat.png)
 
