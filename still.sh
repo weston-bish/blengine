@@ -6,18 +6,17 @@
 # Script exits on error, treat unset variables as error, pipefail
 set -euo pipefail
 
-# Macros
+# Global Variables
 CONTENT_DIR="content"
 POSTS_DIR="$CONTENT_DIR/posts"
 INCLUDE_DIR="include"
 PUBLIC_DIR="public"
+IMG_DIR="$INCLUDE_DIR/img"
 
 HEADER="$INCLUDE_DIR/header.html"
 FOOTER="$INCLUDE_DIR/footer.html"
-IMG_DIR="$INCLUDE_DIR/img"
 
-
-
+# Function Definitions
 # Copies static assets such as images and stylesheet.
 copyAssets() {
 	echo "Copying static assets..."
@@ -35,11 +34,11 @@ copyAssets() {
 }
 
 # Builds the posts.
-buildPosts() {
+buildPosts()
+{
 	local file
 
 	echo "Building posts..."
-
 	HOMEPAGE_LIST=$(mktemp)
 
 	for file in "$POSTS_DIR"/*.md; do
@@ -76,7 +75,8 @@ buildPosts() {
 }
 
 # Constructs the homepage
-buildIndex() {
+buildIndex()
+{
 	echo "Building homepage..."
 
 	local homepage_content=$(sort -r "$HOMEPAGE_LIST") # Sort posts by date descending
@@ -90,12 +90,13 @@ buildIndex() {
 	# Generate index.html
 	cat "$HEADER" > "$PUBLIC_DIR/index.html"
 	echo "$intro_html</main><main>" >> "$PUBLIC_DIR/index.html" # jank
-	echo "<h1>Blog</h1><ul>$homepage_content</ul>" >> "$PUBLIC_DIR/index.html"
+	echo "<h1>Bulletin</h1><ul>$homepage_content</ul>" >> "$PUBLIC_DIR/index.html"
 	cat "$FOOTER" >> "$PUBLIC_DIR/index.html"
 }
 
 # Constructs the other pages besides posts and homepage
-buildChildren() {
+buildChildren()
+{
 	local file
 
 	echo "Building other pages..."
@@ -118,13 +119,14 @@ buildChildren() {
 }
 
 # Cleans temporary files
-cleanUp() {
+cleanUp()
+{
 	rm $HOMEPAGE_LIST
 }
 
-
-
-main() {
+# main
+main()
+{
 	# cleans up regardless of success
 	trap cleanUp EXIT
 
