@@ -1,4 +1,4 @@
-# still
+# still-bash
 
 **still** is a super-minimal static site generator designed for small personal blogs.  
 It converts Markdown files into simple HTML pages using `cmark` and combines them with a header and footer to produce fast, portable, brutally minimal websites.
